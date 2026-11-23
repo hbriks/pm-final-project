@@ -1,17 +1,36 @@
-# Hypothesis & Success Metrics
+# Hypothesis & Success Metrics (Module 3)
 
-> **Module 3 · ★ Deliverable 3.** Repo file `03-analytics/hypothesis-and-metrics.md` — part of your submission.
-> Do the lab in the **Module 3 · Exercise Guide** (linked from the Module 3 deck), then click **⬇ Download .md** — it saves as this exact file. Commit it here.
-> It feeds the **Problem, Value & Hypothesis** slide of your Module 6 final deck.
+## Pre-work · Hypothesis check
+- **Role , who you are solving for (from M2):** The Overwhelmed Loyalist: a long-time StreamLine subscriber and film enthusiast. They are overwhelmed by the 15,000-title library and distrust the algorithmic recommendations.
+- **Goal , what this user is ultimately trying to achieve:** Find one film worth watching tonight, with confidence and without hunting for it.
+- **Friction / moment of misery , the specific pain blocking their goal:** They scroll for 20 minutes through 15,000 titles, find nothing, and give up. Often they fall back on a movie they own or show they already watched. Repetitive "because you watched" rows and search that can't handle descriptive queries make it worse.
+- **Current workaround , the external tool or manual process they rely on (M2):** The research only shows the DVD fallback. The Google "best of" lists, notes or spreadsheets, and competitor visits are still hypotheses.
+- **Problem Hook , your one-sentence framing of the business crisis (M1):** We must stop subscriber churn among our most engaged users because they can't find anything worth watching in our massive library, so they leave for competitors that curate for them.
+- **Value Proposition , the outcome your initiative promised to deliver (M1):** For film enthusiasts overwhelmed by choice, StreamLine Spotlight delivers a human-curated cinema space with expert picks, themed collections and context for why each film matters. It's urgent because churn is rising and curated rivals are gaining share. Curation can turn our library into an advantage before our loyal viewers leave.
 
-## Finalized product hypothesis
+## Read your data snapshots
+- **Does the funnel data confirm your M2 friction point, or does it tell a different story? Note where the numbers align with the qualitative pain you found and where they diverge.:** The data partly confirms my M2 friction point but also shifts it. It confirms discovery is definitely an issue - 48% of visitors reach a title page and 29% start playing, and "searched then played" fell 7 points to 34%, which fits the 20-minute scroll and the failed descriptive search. The data does introduce questions about where the leak is. The top of the funnel is strong (71% browse), and the sharpest loss comes after play starts. Only 11% reach a 30+ minute session, down from 19%, and average session length dropped 23%.
 
-> Based on [qual + quant evidence], I believe that [solving X] for [persona] will result in [outcome], as measured by a [X%] change in [success metric]. I will protect [guardrail metric] and make a go/no-go decision after [decision window].
+So the problem looks less like users can't find anything to click, and more like users start something but don't stay. I can't yet tell whether that comes from weak picks, which curation would address, or from technical issues like the playback drops on smart TVs. I'll keep discovery as the root hypothesis but shift my focus to engagement depth. Spotlight at 18% adoption is an encouraging early signal, but this snapshot doesn't show whether it improves depth. Also - this data is mobile-only, while my persona's pain is mostly on the TV, so that's a gap to check on.
+- **Do the retention patterns align with the workaround your M2 persona used to find content? Note what the Mo. 0→1 drop suggests about the onboarding experience your persona described as frustrating.:** The retention data supports my M2 persona. Full Library cohorts lose about a third of subscribers in the first month (68%, 66%, 63%). That fits an Overwhelmed Loyalist who gives up on finding something to watch and goes back to the DVD or outside lists. The Month 0 to 1 drop is the biggest leak in every cohort, so the frustration is hitting early, before a viewing habit forms.
 
-## Success metrics
+Spotlight cohorts retain 74-79% at Month 1 (versus 63-68%) and keep improving each month. Dec is still at 52% by Month 3, compared with 34-39% for Full-Library. This suggests curated, in-app guidance does remove some of that early friction.
 
-| Metric | Type | Target | Why it matters |
-|---|---|---|---|
-| _North-star_ | | _____ | _____ |
-| _Leading indicator_ | | _____ | _____ |
-| _Guardrail_ | | _____ | _____ |
+Two callouts are that the Month 0 to 1 drop is still 21-26% even with Spotlight, so curation helps but doesn't solve onboarding. And these cohorts weren't randomly assigned, so seasonality or other changes could explain part of the gap, which means the lift is directional rather than proven.
+- **Does the LTV gap and the content mix (61% trending for Wanderers) confirm the moment of misery your persona described? Note which segment your persona is in and whether the data confirms their pain.:** The data confirms the pain but not my persona's focus. My Overwhelmed Loyalist is a long-time users and engaged film fan, so the closest match is Power Users (22% of base, $14.20 LTV, already 58% curated). Power Users have low churn anyway, so they aren't where Spotlight has the most impact. Wanderers (41% of base) show the choice-overload pain more clearly. They watch 61% trending, which is what you'd expect from someone who can't choose and defaults to what's loudest. They also have the lowest LTV ($8.40) and 1.1 sessions a week. Spotlight cuts their churn by 22 pts, the largest effect of any segment.
+
+My pivot is to keep the discovery problem but retarget the persona from the loyal power user to the Wanderer, the casual subscriber who browses trending titles and rarely finds something worth watching. This fits the earlier snapshots too, since the early-month retention leak and weak session depth look like Wanderer behavior. A caveat is that the segment's pain is inferred from content mix, and my M2 research was with engaged users, so I'd want to validate it with Wanderers directly.
+- **Does the low adoption confirm your persona is burdened by tools they don’t use? Note whether the low scheduling adoption (42%) for coordinators matches your M2 moment of misery.:** _(not filled in)_
+- **Does the workflow data match the manual process or hack you documented in M2? Note whether the specific drop-offs or time gaps explain why your persona avoids the digital tool.:** _(not filled in)_
+- **Look at the CSAT heatmap. Which specific cell most directly maps to your persona’s friction? Note how the NPS trend justifies the urgency of your M1 Problem Hook.:** _(not filled in)_
+
+## Step 3 · Craft your hypothesis
+- **Qualitative evidence (from M2) , quote the specific friction / moment of misery for your persona:** "User scrolled 20 minutes through 15,000 titles, found nothing, and went back to a DVD." Descriptive search also failed ("slow quiet French drama" returned a Fast & Furious film).
+- **Quantitative evidence (from M3) , name the metric or data point that confirms the pain; cite the number:** Only 11% of visitors reach a 30+ minute session, down from 19%. Wanderers are 41% of the base, with 1.1 sessions a week and 61% trending content. Spotlight-exposed Wanderers show 22 pts lower churn.
+- **Persona , role, goal, and the friction you confirmed in the reconciliation steps:** The Wanderer is a casual subscriber who wants to find something worth watching tonight without hunting. They default to trending titles and give up before a viewing habit forms. Their friction is choice overload across a 15,000-title library.
+- **Problem you are solving , one sentence describing the specific friction this initiative removes:** Wanderers can't find a film worth watching in a 15,000-title library, so they default to trending titles, watch less, and leave.
+- **Strategic outcome , what behaviour change do you expect, and how does it map to retention / revenue / churn?:** Wanderers choose faster from curated picks, watch more, and stay subscribed longer. This lowers churn in the largest segment (41% of base) and protects the recurring revenue it generates.
+- **Primary success metric (initiative signal) , the leading indicator that tells you the gap is closing:** Month-1 retention for Wanderers, which is the biggest leak in the cohort data.
+- **Guardrail metric (product signal) , the metric that must NOT drop; it protects your existing base:** Power User sessions per week (currently 4.8×), plus overall playback start rate. Spotlight must not displace what already works for the engaged base.
+- **Decision window , how much time or data before you scale, pivot, or kill? minimum threshold to proceed?:** 8 weeks, covering at least two full monthly cohorts. Scale if the Month-1 retention lift is at least +5 pts with the guardrails holding. Pivot if the lift is between 0 and +5 pts, and kill if there is no lift.
+- **Draft your full hypothesis sentence , one to three sentences; quote the metric, name the persona, name the outcome:** Based on research showing users abandon a 15,000-title library after 20 minutes of fruitless scrolling, and data showing Wanderers using Spotlight churn 22 pts less, I believe that removing choice overload with human-curated picks for Wanderers will increase their Month-1 retention by 10 pts, as measured by Wanderer cohort retention. I will protect Power User sessions per week (4.8×) and will make a go/no-go decision after 2 months.
