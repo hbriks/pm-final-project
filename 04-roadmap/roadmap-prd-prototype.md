@@ -65,12 +65,99 @@ Outcomes only; the source of each request is named. Later is the biggest lane.
 
 ## PRD snippets
 
-_The key elements of your simplified PRD._
+**Title:** Spotlight Curated Rail with Mood Chips (roadmap items A1 + A4a) · **Author:** Me · **Status:** Draft · **Target:** High-Fidelity Prototype
 
-_____
+### 1. The Big Picture
+
+**Vision:** Replace the Wanderer's 20-minute scroll with 12 hand-picked, explained films they can start in one tap.
+
+**Press Release:**
+Tonight, StreamLine opens on a short list instead of a library. Spotlight puts 12 films chosen by people, not an algorithm, at the very top of the home screen, each with a one-line reason it is worth your evening. There is nothing to scroll past and nothing to decide between 15,000 titles: pick one, tap it, and it plays.
+
+For casual subscribers who watch about once a week and usually settle for whatever is trending, Spotlight turns "I could not find anything" into "that looked good." An optional mood chip, such as "Quiet night in," re-sorts the picks if you want to narrow them, and you can ignore it completely. Our target is a Month-1 retention lift for Wanderers, in a first month where about a third of Full-Library subscribers currently leave.
+
+**Success Metrics:**
+- **Primary:** Wanderer Month-1 retention. Scale at +5 pts vs. the 50/50 holdout; the working hypothesis is +10 pts over an 8-week window (two monthly cohorts).
+- **Guardrail:** Power User sessions per week stays at 4.8×, and overall playback start rate does not drop.
+
+### 2. The Details
+
+**User Stories**
+
+1. *As a Wanderer opening StreamLine tonight, I want to see a short set of hand-picked films at the top of home so that I can choose without scrolling through 15,000 titles.*
+   - AC: the rail is the first content block, and its first card is fully visible at 375 × 667 px with no scroll.
+   - AC: the rail has exactly 12 cards, in a fixed editorial order.
+   - AC: one tap on a card starts playback.
+2. *As a Wanderer who distrusts "because you watched" rows, I want a one-line human reason on each pick so that I can trust a pick quickly.*
+   - AC: all 12 cards show poster, title and an editor note of 120 characters or fewer.
+   - AC: no card uses algorithmic wording ("because you watched", "recommended for you").
+3. *(Should) As a Wanderer unsure what I want, I want to optionally tap a mood so that the picks re-sort to match.*
+   - AC: four mood chips plus "All" appear above the rail; the user can ignore them and still play any card.
+   - AC: tapping a chip moves matching films to the front without leaving the screen; tapping it again resets to editorial order.
+
+**Screens to Build (exactly 3)**
+
+1. **Entry point: Home with Spotlight rail.** App header with logo and theme toggle · "Tonight on Spotlight" heading · mood chip row (All, Quiet night in, Need a laugh, Edge of my seat, Something warm) · horizontal rail of 12 cards (poster, title, year, mood tags, editor note) · a dimmed "existing home rows, unchanged" block below the rail.
+2. **Feature core: Now playing.** Tapping a card goes straight here: poster as the player, title, the editor note, a progress bar showing playback started, time-to-play shown on screen, and "Finish" and "Back to Spotlight" buttons.
+3. **Success / confirmation: Pick logged.** A summary: film picked, seconds from open to play, taps used, mood chip used (if any) · the logged events (`play_start` with the holdout flag, `mood_tap` if used) · "Try again" button.
+
+**Functional Requirements** (all from Must Have)
+
+1. The Spotlight rail is the first content block on home, and its first card is fully visible at 375 × 667 px without scrolling.
+2. The rail contains exactly 12 cards, and 100% of them show poster, title and a one-line editor note of 120 characters or fewer.
+3. Rail order is fixed editorial order. No ranking logic and no "because you watched" label are used.
+4. One tap on any card starts playback (home to playing in 1 tap), and duplicate taps while playback starts are ignored.
+5. Each Wanderer is assigned once to a 50/50 holdout flag (`spotlight_enabled`); holdout users see the existing home unchanged.
+6. A `play_start` event is logged with the holdout flag, so Wanderer Month-1 retention and the playback start rate guardrail can be read per group.
+7. Existing home rows stay unchanged below the rail, in the same order, so the Power User experience (sessions per week, 4.8×) is only pushed down one block.
+
+**Smart Behaviors**
+
+| Situation | Outcome |
+|---|---|
+| Wanderer is assigned to Spotlight and opens home | Rail is first, "All" is selected, cards are in editorial order. |
+| Wanderer is in the holdout | Existing home is shown unchanged; only the holdout flag is logged. |
+| Wanderer taps a mood chip | Matching films move to the front, the other films follow, still 12 cards; chip is highlighted; `mood_tap` is logged. |
+| Wanderer taps the active chip again, or "All" | Rail returns to editorial order. |
+| Wanderer taps a card | Playback starts at once with no confirmation modal; `play_start` is logged. |
+| Wanderer ignores the chips | Nothing blocks or nags; any card still plays in one tap. |
+| Wanderer taps twice quickly | Second tap is ignored (one `play_start` per pick). |
+| A title is no longer available, or its editor note is blank or unreviewed | Card is dropped and the next editorial pick fills the slot; never shown blank. |
+| Fewer than 8 valid picks remain | The whole rail is hidden and the existing home is shown. |
+| Poster image fails to load | A text-only card with the title is shown and stays tappable. |
+
+**Technical Constraints (what not to build)**
+- No external APIs, no real video, and no algorithmic or ML ranking.
+- No login, no accounts and no stored profile; state lives in memory only (`useState`-style, no persistence).
+- 12 hard-coded sample titles (fictional placeholders) and CSS-drawn posters.
+- No My List, search, trailer autoplay or personalization.
+
+### 3. The Logistics
+
+**Features Out** (from Won't Have, now)
+- Personalized or algorithmic ranking (A5) · mood prompt at login or more than 4 moods (A4 full) · AI-generated "why you'll love this" labels (A2) · curator profiles or following (A7) · email digest (A6) · fixing descriptive search (BUG-1080) · add to My List from the rail (My List does not sync, BUG-1058) · trailer autoplay (BUG-1077).
+- Could Have, next sprint: a "show me another" swap button and editor tooling for the weekly refresh.
+
+**Edge Cases**
+- *Unavailable title (license ends):* removed from the rail and backfilled, as above; never shown as playable.
+- *Slow load:* if the rail data takes longer than 2 seconds, show the existing home instead of a blank space.
+- *Kids profiles:* the rail is not shown, so adult picks never appear there.
+- *TV remote:* the first card takes focus by default and left/right moves between cards. This matters because the persona's pain is mostly on TV while the M3 funnel data was mobile-only.
+- *Safety / hallucination guard:* editor notes are hand-written static text reviewed by an editor before publishing. No LLM writes or edits a note, so a note cannot state a made-up fact about a film. A card with an unreviewed note is not shown.
+
+**Decision Log**
+1. **Mood chips are a Should, not a Must.** The rail alone lets a Wanderer reach a film tonight. The chips ship as optional and skippable, and are dropped (A4 full not built) if few Wanderer sessions tap them. The proposed threshold is under 10% of Wanderer sessions, to be confirmed with the eng and design leads before shipping.
+2. **Hand-written notes instead of AI labels.** The note stays a Must because it is what makes the rail credible to a persona that distrusts algorithmic rows. AI-written "why you'll love this" labels (A2) are in Later because they risk wrong claims and look like the algorithm.
+
+**Evals** (targets are proposals to confirm with eng and analytics)
+1. **Time-on-task:** median time from app open to playback start of 60 seconds or less with 1 tap, versus the 20-minute give-up case in UXR-01.
+2. **Retention and guardrails:** Wanderer Month-1 retention at least +5 pts vs. holdout after 8 weeks (pivot between 0 and +5, kill at no lift), with Power User sessions per week holding at 4.8× and playback start rate not below the holdout.
+3. **Safety / accuracy:** 100% of sessions show exactly 12 cards, and 0 cards show a blank, unreviewed or unavailable title.
 
 ## Wireframes / prototype
 
 _A visual or interactive model of your proposed solution._
 
-_[screenshot or link to your prototype]_
+Prototype: `04-roadmap/prototype.html`
+
+It demonstrates the Wanderer's core flow: open home, see 12 hand-picked films with editor notes at the top, optionally tap a mood chip, and start a film in one tap, with time-to-play and the logged events shown on the confirmation screen.

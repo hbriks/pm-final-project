@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamLine Spotlight: Prototype</title>
+<style>
+  :root {
+    --bg:#ffffff; --text:#1a1a1a; --muted:#4a4a4a; --card:#f4f5f7; --border:#8a8f98;
+    --link:#1d4ed8; --focus:#1d4ed8; --btn-bg:#1d4ed8; --btn-fg:#ffffff;
+    --chip-bg:#e5e7eb; --chip-fg:#1f2937; --chip-on-bg:#1e3a8a; --chip-on-fg:#ffffff;
+    --match-bg:#dbeafe; --match-fg:#1e3a8a;
+  }
+  [data-theme="dark"] {
+    --bg:#121212; --text:#f2f2f2; --muted:#c4c4c4; --card:#1e1e1e; --border:#7a7f88;
+    --link:#93c5fd; --focus:#93c5fd; --btn-bg:#93c5fd; --btn-fg:#0b1220;
+    --chip-bg:#374151; --chip-fg:#f3f4f6; --chip-on-bg:#dbeafe; --chip-on-fg:#1e3a8a;
+    --match-bg:#1e3a8a; --match-fg:#dbeafe;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+  .app { max-width:520px; margin:0 auto; padding:0 14px 32px; }
+  header.top { display:flex; align-items:center; justify-content:space-between; padding:12px 0; }
+  .logo { font-weight:800; font-size:1.2rem; }
+  button { font:inherit; color:inherit; }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+  #theme-toggle { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:6px 10px; cursor:pointer; font-size:.85rem; }
+  h1 { font-size:1.25rem; margin:4px 0 8px; }
+  h1:focus { outline:none; }
+  .muted { color:var(--muted); }
+  .screen[hidden] { display:none; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:2px 0 10px; }
+  .chip { flex:none; background:var(--chip-bg); color:var(--chip-fg); border:1px solid var(--border); border-radius:999px; padding:6px 12px; cursor:pointer; font-size:.9rem; }
+  .chip[aria-pressed="true"] { background:var(--chip-on-bg); color:var(--chip-on-fg); border-color:var(--chip-on-bg); font-weight:700; }
+  .rail { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:2px 2px 12px; }
+  .film { flex:none; width:210px; scroll-snap-align:start; text-align:left; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:8px; cursor:pointer; }
+  .poster { height:130px; border-radius:8px; display:flex; align-items:flex-end; padding:8px; color:#ffffff; font-weight:800; font-size:1rem; line-height:1.15; }
+  .film .t { font-weight:700; margin-top:8px; }
+  .film .m { font-size:.82rem; color:var(--muted); }
+  .film .note { font-size:.88rem; margin-top:6px; }
+  .match { display:inline-block; margin-top:6px; font-size:.78rem; font-weight:700; background:var(--match-bg); color:var(--match-fg); padding:1px 8px; border-radius:999px; }
+  .existing { margin-top:8px; padding:10px 12px; border:1px dashed var(--border); border-radius:10px; color:var(--muted); font-size:.9rem; }
+  .player { border-radius:12px; min-height:200px; display:flex; flex-direction:column; justify-content:flex-end; padding:14px; color:#ffffff; font-weight:800; font-size:1.3rem; }
+  .bar { height:8px; background:var(--chip-bg); border-radius:99px; overflow:hidden; margin:12px 0 6px; }
+  .bar > span { display:block; height:100%; width:0; background:var(--btn-bg); animation:fill 6s linear forwards; }
+  @keyframes fill { to { width:100%; } }
+  @media (prefers-reduced-motion: reduce) { .bar > span { animation:none; width:35%; } }
+  .btn { background:var(--btn-bg); color:var(--btn-fg); border:0; border-radius:8px; padding:10px 16px; font-weight:700; cursor:pointer; }
+  .btn.alt { background:var(--card); color:var(--text); border:1px solid var(--border); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-top:10px; }
+  .panel dt { font-weight:700; margin-top:6px; }
+  .panel dd { margin:0; }
+  pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:10px; overflow-x:auto; font-size:.82rem; margin:6px 0 0; }
+  .note-box { margin-top:10px; padding:10px 12px; border-left:4px solid var(--btn-bg); background:var(--card); border-radius:6px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="logo">StreamLine</span>
+    <button id="theme-toggle" type="button" aria-pressed="false">Dark theme</button>
+  </header>
+
+  <!-- Screen 1: entry point -->
+  <main id="s-home" class="screen">
+    <h1 id="h-home" tabindex="-1">Tonight on Spotlight</h1>
+    <p class="muted" style="margin:0 0 8px">12 hand-picked films. Tap one to start watching. Titles are fictional samples.</p>
+    <div class="chips" role="group" aria-label="Optional mood filter" id="chips"></div>
+    <div class="rail" id="rail" role="list" aria-label="Spotlight picks"></div>
+    <div class="existing">Existing home rows (Continue Watching, Trending, and so on) stay below, unchanged.</div>
+  </main>
+
+  <!-- Screen 2: feature core -->
+  <main id="s-play" class="screen" hidden>
+    <h1 id="h-play" tabindex="-1">Now playing</h1>
+    <div class="player" id="player"></div>
+    <div class="bar" aria-hidden="true"><span></span></div>
+    <p class="muted" id="ttp" style="margin:0"></p>
+    <div class="note-box" id="play-note"></div>
+    <div class="row">
+      <button class="btn" id="finish" type="button">Finish</button>
+      <button class="btn alt" id="back" type="button">Back to Spotlight</button>
+    </div>
+  </main>
+
+  <!-- Screen 3: success -->
+  <main id="s-done" class="screen" hidden>
+    <h1 id="h-done" tabindex="-1">Pick logged</h1>
+    <dl class="panel" id="summary"></dl>
+    <p class="muted" style="margin:10px 0 0">Logged events:</p>
+    <pre id="events"></pre>
+    <div class="row"><button class="btn" id="again" type="button">Try again</button></div>
+  </main>
+</div>
+
+<script>
+var FILMS = [
+  { id:1,  title:"The Last Ferry to Marrow", year:2019, moods:["Quiet night in"], color:"#1e3a8a",
+    note:"A slow, gorgeous drama about one family's final summer; best with the lights low." },
+  { id:2,  title:"Pocket Full of Aces", year:2021, moods:["Need a laugh"], color:"#7c2d12",
+    note:"A heist comedy with the best ensemble cast of the year; you'll be quoting it by Friday." },
+  { id:3,  title:"Glass Hour", year:2017, moods:["Edge of my seat"], color:"#3b0764",
+    note:"A tight 94-minute thriller where every scene tightens the screws. No filler." },
+  { id:4,  title:"Letters from Lisbon", year:2015, moods:["Something warm","Quiet night in"], color:"#134e4a",
+    note:"A letter-writing romance that earns its ending. Grab a cup of tea." },
+  { id:5,  title:"Dinner for Seven", year:2022, moods:["Need a laugh","Something warm"], color:"#831843",
+    note:"One chaotic dinner party, seven guests, zero dull minutes." },
+  { id:6,  title:"North of Nowhere", year:2020, moods:["Edge of my seat","Quiet night in"], color:"#0f172a",
+    note:"A snowbound mystery that lets the silence do the scaring." },
+  { id:7,  title:"The Baker's Daughter", year:2018, moods:["Something warm"], color:"#78350f",
+    note:"A small-town comfort film with real heart and a wonderful lead performance." },
+  { id:8,  title:"Static", year:2023, moods:["Edge of my seat"], color:"#450a0a",
+    note:"A sound engineer hears something she shouldn't. Best watched with headphones." },
+  { id:9,  title:"Second Chances Club", year:2016, moods:["Need a laugh","Something warm"], color:"#14532d",
+    note:"Four retirees start a band. It's as good as it sounds, which is very." },
+  { id:10, title:"A Quiet Season", year:2014, moods:["Quiet night in"], color:"#312e81",
+    note:"A slow, quiet French countryside drama about patience; slow on purpose and worth it." },
+  { id:11, title:"Midnight Relay", year:2024, moods:["Edge of my seat"], color:"#1c1917",
+    note:"A courier, one night, three cities. Pure momentum, no homework." },
+  { id:12, title:"Paper Boats", year:2013, moods:["Quiet night in","Something warm"], color:"#164e63",
+    note:"A gentle animated gem about two siblings and a rainy afternoon; hardly anyone has seen it." }
+];
+var MOODS = ["Quiet night in","Need a laugh","Edge of my seat","Something warm"];
+
+// state (in memory only, no persistence)
+var state = { mood:null, taps:0, startedAt:Date.now(), playing:false, picked:null, ttp:null, events:[] };
+var holdout = { spotlight_enabled:true }; // simulated 50/50 assignment: this prototype is the Spotlight group
+
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, text){ var n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text; return n; }
+
+function show(name){
+  ["home","play","done"].forEach(function(s){ $("s-"+s).hidden = (s!==name); });
+  $("h-"+name).focus();
+}
+function log(evt, extra){
+  var e = { event:evt, spotlight_enabled:holdout.spotlight_enabled, t:new Date().toISOString() };
+  for (var k in extra) e[k]=extra[k];
+  state.events.push(e);
+}
+
+function ordered(){
+  if (!state.mood) return FILMS.slice();
+  var yes = FILMS.filter(function(f){ return f.moods.indexOf(state.mood)>-1; });
+  var no  = FILMS.filter(function(f){ return f.moods.indexOf(state.mood)===-1; });
+  return yes.concat(no);
+}
+
+function renderChips(){
+  var box = $("chips"); box.textContent = "";
+  var all = el("button","chip","All"); all.type="button";
+  all.setAttribute("aria-pressed", String(!state.mood));
+  all.onclick = function(){ state.mood=null; state.taps++; renderChips(); renderRail(); };
+  box.appendChild(all);
+  MOODS.forEach(function(m){
+    var b = el("button","chip",m); b.type="button";
+    b.setAttribute("aria-pressed", String(state.mood===m));
+    b.onclick = function(){
+      state.taps++;
+      if (state.mood===m) { state.mood=null; }
+      else { state.mood=m; log("mood_tap",{mood:m}); }
+      renderChips(); renderRail();
+    };
+    box.appendChild(b);
+  });
+}
+
+function renderRail(){
+  var rail = $("rail"); rail.textContent = "";
+  ordered().forEach(function(f){
+    var b = el("button","film"); b.type="button"; b.setAttribute("role","listitem");
+    var poster = el("div","poster",f.title); poster.style.background = "linear-gradient(160deg,"+f.color+",#000000)";
+    b.appendChild(poster);
+    b.appendChild(el("div","t",f.title));
+    b.appendChild(el("div","m",f.year+" · "+f.moods.join(", ")));
+    b.appendChild(el("div","note",f.note));
+    if (state.mood && f.moods.indexOf(state.mood)>-1) b.appendChild(el("span","match","Matches your mood"));
+    b.onclick = function(){ play(f); };
+    rail.appendChild(b);
+  });
+  var first = rail.firstChild; if (first) rail.scrollLeft = 0;
+}
+
+function play(f){
+  if (state.playing) return; // ignore duplicate taps
+  state.playing = true;
+  state.taps++;
+  state.picked = f;
+  state.ttp = (Date.now()-state.startedAt)/1000;
+  log("play_start",{title:f.title});
+  var p = $("player"); p.textContent = f.title;
+  p.style.background = "linear-gradient(160deg,"+f.color+",#000000)";
+  $("ttp").textContent = "Playback started "+state.ttp.toFixed(1)+" seconds after opening home, in "+state.taps+" tap"+(state.taps===1?"":"s")+".";
+  $("play-note").textContent = "Editor note: "+f.note;
+  show("play");
+}
+
+$("back").onclick = function(){ state.playing=false; show("home"); };
+$("finish").onclick = function(){
+  var s = $("summary"); s.textContent = "";
+  function row(k,v){ s.appendChild(el("dt",null,k)); s.appendChild(el("dd",null,v)); }
+  row("Film picked", state.picked.title);
+  row("Seconds from open to play", state.ttp.toFixed(1)+" (eval target: 60 or less)");
+  row("Taps used", String(state.taps));
+  row("Mood chip used", state.mood ? state.mood : "None (chips are optional)");
+  $("events").textContent = JSON.stringify(state.events, null, 2);
+  show("done");
+};
+$("again").onclick = function(){
+  state = { mood:null, taps:0, startedAt:Date.now(), playing:false, picked:null, ttp:null, events:[] };
+  renderChips(); renderRail(); show("home");
+};
+
+var tg = $("theme-toggle");
+tg.onclick = function(){
+  var dark = document.documentElement.getAttribute("data-theme") !== "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  tg.setAttribute("aria-pressed", String(dark));
+  tg.textContent = dark ? "Light theme" : "Dark theme";
+};
+
+renderChips(); renderRail();
+</script>
+</body>
+</html>
