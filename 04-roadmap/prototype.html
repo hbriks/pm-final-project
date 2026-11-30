@@ -6,89 +6,125 @@
 <title>StreamLine Spotlight: Prototype</title>
 <style>
   :root {
-    --bg:#ffffff; --text:#1a1a1a; --muted:#4a4a4a; --card:#f4f5f7; --border:#8a8f98;
+    --bg:#f7f8fa; --text:#14161a; --muted:#474c55; --card:#ffffff; --border:#9097a3; --soft:#dfe3e8;
     --link:#1d4ed8; --focus:#1d4ed8; --btn-bg:#1d4ed8; --btn-fg:#ffffff;
-    --chip-bg:#e5e7eb; --chip-fg:#1f2937; --chip-on-bg:#1e3a8a; --chip-on-fg:#ffffff;
-    --match-bg:#dbeafe; --match-fg:#1e3a8a;
+    --chip-bg:#ffffff; --chip-fg:#1f2937; --chip-on-bg:#1e3a8a; --chip-on-fg:#ffffff;
+    --match-bg:#dbeafe; --match-fg:#1e3a8a; --top-bg:#fef3c7; --top-fg:#78350f;
+    --shadow:0 1px 2px rgba(0,0,0,.08), 0 6px 18px rgba(0,0,0,.06);
   }
   [data-theme="dark"] {
-    --bg:#121212; --text:#f2f2f2; --muted:#c4c4c4; --card:#1e1e1e; --border:#7a7f88;
+    --bg:#0e1013; --text:#f2f3f5; --muted:#c3c7ce; --card:#1a1d22; --border:#7d8490; --soft:#2c3038;
     --link:#93c5fd; --focus:#93c5fd; --btn-bg:#93c5fd; --btn-fg:#0b1220;
-    --chip-bg:#374151; --chip-fg:#f3f4f6; --chip-on-bg:#dbeafe; --chip-on-fg:#1e3a8a;
-    --match-bg:#1e3a8a; --match-fg:#dbeafe;
+    --chip-bg:#1a1d22; --chip-fg:#f3f4f6; --chip-on-bg:#dbeafe; --chip-on-fg:#1e3a8a;
+    --match-bg:#1e3a8a; --match-fg:#dbeafe; --top-bg:#78350f; --top-fg:#fef3c7;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 6px 18px rgba(0,0,0,.35);
   }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
-  .app { max-width:520px; margin:0 auto; padding:0 14px 32px; }
-  header.top { display:flex; align-items:center; justify-content:space-between; padding:12px 0; }
-  .logo { font-weight:800; font-size:1.2rem; }
+  .app { max-width:1180px; margin:0 auto; padding:0 24px 40px; }
+  header.top { display:flex; align-items:center; justify-content:space-between; padding:16px 0; border-bottom:1px solid var(--soft); }
+  .logo { font-weight:800; font-size:1.35rem; letter-spacing:-.02em; }
+  .logo span { color:var(--link); }
   button { font:inherit; color:inherit; }
   :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
-  #theme-toggle { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:6px 10px; cursor:pointer; font-size:.85rem; }
-  h1 { font-size:1.25rem; margin:4px 0 8px; }
+  #theme-toggle { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:7px 12px; cursor:pointer; font-size:.88rem; }
+  h1 { font-size:2rem; letter-spacing:-.02em; margin:22px 0 4px; }
   h1:focus { outline:none; }
+  .lede { margin:0 0 14px; color:var(--muted); font-size:1.02rem; }
   .muted { color:var(--muted); }
   .screen[hidden] { display:none; }
-  .chips { display:flex; gap:8px; overflow-x:auto; padding:2px 0 10px; }
-  .chip { flex:none; background:var(--chip-bg); color:var(--chip-fg); border:1px solid var(--border); border-radius:999px; padding:6px 12px; cursor:pointer; font-size:.9rem; }
+
+  .chips { display:flex; flex-wrap:wrap; gap:10px; padding:2px 0 18px; align-items:center; }
+  .chips .label { font-weight:600; margin-right:4px; }
+  .chip { background:var(--chip-bg); color:var(--chip-fg); border:1.5px solid var(--border); border-radius:999px; padding:8px 16px; cursor:pointer; font-size:.95rem; }
+  .chip:hover { border-color:var(--link); }
   .chip[aria-pressed="true"] { background:var(--chip-on-bg); color:var(--chip-on-fg); border-color:var(--chip-on-bg); font-weight:700; }
-  .rail { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:2px 2px 12px; }
-  .film { flex:none; width:210px; scroll-snap-align:start; text-align:left; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:8px; cursor:pointer; }
-  .poster { height:130px; border-radius:8px; display:flex; align-items:flex-end; padding:8px; color:#ffffff; font-weight:800; font-size:1rem; line-height:1.15; }
-  .film .t { font-weight:700; margin-top:8px; }
-  .film .m { font-size:.82rem; color:var(--muted); }
-  .film .note { font-size:.88rem; margin-top:6px; }
-  .match { display:inline-block; margin-top:6px; font-size:.78rem; font-weight:700; background:var(--match-bg); color:var(--match-fg); padding:1px 8px; border-radius:999px; }
-  .existing { margin-top:8px; padding:10px 12px; border:1px dashed var(--border); border-radius:10px; color:var(--muted); font-size:.9rem; }
-  .player { border-radius:12px; min-height:200px; display:flex; flex-direction:column; justify-content:flex-end; padding:14px; color:#ffffff; font-weight:800; font-size:1.3rem; }
-  .bar { height:8px; background:var(--chip-bg); border-radius:99px; overflow:hidden; margin:12px 0 6px; }
+
+  .grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; }
+  .film { display:grid; grid-template-columns:104px 1fr; gap:14px; text-align:left; background:var(--card); border:1px solid var(--soft); border-radius:12px; padding:10px; cursor:pointer; box-shadow:var(--shadow); transition:transform .12s ease, border-color .12s ease; min-height:150px; }
+  .film:hover { transform:translateY(-2px); border-color:var(--link); }
+  .film.top { border:2px solid var(--link); }
+  .poster { border-radius:8px; display:flex; flex-direction:column; justify-content:space-between; padding:8px; color:#ffffff; min-height:128px; }
+  .poster .yr { font-size:.8rem; font-weight:700; opacity:1; }
+  .poster .ini { font-size:2.1rem; font-weight:800; line-height:1; letter-spacing:-.03em; }
+  .info { display:flex; flex-direction:column; min-width:0; }
+  .film .t { font-weight:800; font-size:1.05rem; line-height:1.2; }
+  .film .m { font-size:.82rem; color:var(--muted); margin-top:2px; }
+  .film .note { font-size:.9rem; margin-top:6px; flex:1; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .badge { font-size:.74rem; font-weight:700; padding:1px 8px; border-radius:999px; }
+  .badge.match { background:var(--match-bg); color:var(--match-fg); }
+  .badge.top { background:var(--top-bg); color:var(--top-fg); }
+  .play { margin-top:6px; font-size:.86rem; font-weight:700; color:var(--link); }
+  .existing { margin-top:18px; padding:12px 14px; border:1px dashed var(--border); border-radius:10px; color:var(--muted); font-size:.92rem; }
+
+  .playwrap { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:24px; margin-top:8px; }
+  .player { border-radius:14px; aspect-ratio:16/9; display:flex; flex-direction:column; justify-content:flex-end; padding:20px; color:#ffffff; font-weight:800; font-size:1.8rem; letter-spacing:-.02em; box-shadow:var(--shadow); }
+  .bar { height:8px; background:var(--soft); border-radius:99px; overflow:hidden; margin:14px 0 8px; }
   .bar > span { display:block; height:100%; width:0; background:var(--btn-bg); animation:fill 6s linear forwards; }
   @keyframes fill { to { width:100%; } }
-  @media (prefers-reduced-motion: reduce) { .bar > span { animation:none; width:35%; } }
-  .btn { background:var(--btn-bg); color:var(--btn-fg); border:0; border-radius:8px; padding:10px 16px; font-weight:700; cursor:pointer; }
+  @media (prefers-reduced-motion: reduce) { .bar > span { animation:none; width:35%; } .film { transition:none; } }
+  .btn { background:var(--btn-bg); color:var(--btn-fg); border:0; border-radius:8px; padding:11px 18px; font-weight:700; cursor:pointer; }
   .btn.alt { background:var(--card); color:var(--text); border:1px solid var(--border); }
-  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
-  .panel { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-top:10px; }
-  .panel dt { font-weight:700; margin-top:6px; }
-  .panel dd { margin:0; }
-  pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:10px; overflow-x:auto; font-size:.82rem; margin:6px 0 0; }
-  .note-box { margin-top:10px; padding:10px 12px; border-left:4px solid var(--btn-bg); background:var(--card); border-radius:6px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .panel { background:var(--card); border:1px solid var(--soft); border-radius:12px; padding:12px 18px; margin-top:12px; box-shadow:var(--shadow); }
+  .panel dt { font-weight:700; margin-top:8px; }
+  .panel dd { margin:0 0 4px; }
+  pre { background:var(--card); border:1px solid var(--soft); border-radius:10px; padding:12px; overflow-x:auto; font-size:.82rem; margin:6px 0 0; }
+  .note-box { margin-top:12px; padding:12px 14px; border-left:4px solid var(--btn-bg); background:var(--card); border-radius:6px; box-shadow:var(--shadow); }
+  .sidetitle { font-size:1.6rem; font-weight:800; letter-spacing:-.02em; margin:0; }
+
+  @media (min-width:1100px) { .app { max-width:1400px; } .grid { grid-template-columns:repeat(4, minmax(0,1fr)); } .film { grid-template-columns:92px 1fr; min-height:0; } .poster { min-height:120px; } }
+  @media (max-width:900px) { .grid { grid-template-columns:repeat(2, minmax(0,1fr)); } .playwrap { grid-template-columns:1fr; } }
+  @media (max-width:600px) { .grid { grid-template-columns:1fr; } .app { padding:0 14px 32px; } h1 { font-size:1.5rem; } }
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top">
-    <span class="logo">StreamLine</span>
+    <span class="logo">Stream<span>Line</span></span>
     <button id="theme-toggle" type="button" aria-pressed="false">Dark theme</button>
   </header>
 
   <!-- Screen 1: entry point -->
   <main id="s-home" class="screen">
     <h1 id="h-home" tabindex="-1">Tonight on Spotlight</h1>
-    <p class="muted" style="margin:0 0 8px">12 hand-picked films. Tap one to start watching. Titles are fictional samples.</p>
-    <div class="chips" role="group" aria-label="Optional mood filter" id="chips"></div>
-    <div class="rail" id="rail" role="list" aria-label="Spotlight picks"></div>
+    <p class="lede">12 hand-picked films, chosen by people. Pick one and it plays.</p>
+    <div class="chips" role="group" aria-label="Optional mood filter">
+      <span class="label" id="chips-label">Optional: what are you in the mood for?</span>
+      <span id="chips" style="display:contents"></span>
+    </div>
+    <div class="grid" id="rail" role="list" aria-label="Spotlight picks"></div>
     <div class="existing">Existing home rows (Continue Watching, Trending, and so on) stay below, unchanged.</div>
   </main>
 
   <!-- Screen 2: feature core -->
   <main id="s-play" class="screen" hidden>
-    <h1 id="h-play" tabindex="-1">Now playing</h1>
-    <div class="player" id="player"></div>
-    <div class="bar" aria-hidden="true"><span></span></div>
-    <p class="muted" id="ttp" style="margin:0"></p>
-    <div class="note-box" id="play-note"></div>
-    <div class="row">
-      <button class="btn" id="finish" type="button">Finish</button>
-      <button class="btn alt" id="back" type="button">Back to Spotlight</button>
+    <div class="playwrap">
+      <div>
+        <div class="player" id="player" role="img" aria-label="Video player placeholder"></div>
+        <div class="bar" aria-hidden="true"><span></span></div>
+      </div>
+      <div>
+        <h1 id="h-play" tabindex="-1">Now playing</h1>
+        <p class="sidetitle" id="play-title"></p>
+        <p class="muted" id="play-meta" style="margin:2px 0 0"></p>
+        <p class="muted" id="ttp" style="margin:10px 0 0"></p>
+        <div class="note-box" id="play-note"></div>
+        <div class="row">
+          <button class="btn" id="finish" type="button">End test and show results</button>
+          <button class="btn alt" id="back" type="button">Back to Spotlight</button>
+        </div>
+      </div>
     </div>
   </main>
 
   <!-- Screen 3: success -->
   <main id="s-done" class="screen" hidden>
-    <h1 id="h-done" tabindex="-1">Pick logged</h1>
+    <h1 id="h-done" tabindex="-1">Prototype results</h1>
+    <p class="lede">Test-harness readout. A real viewer would not see this screen.</p>
     <dl class="panel" id="summary"></dl>
-    <p class="muted" style="margin:10px 0 0">Logged events:</p>
+    <p class="muted" style="margin:14px 0 0">Logged events:</p>
     <pre id="events"></pre>
     <div class="row"><button class="btn" id="again" type="button">Try again</button></div>
   </main>
@@ -96,32 +132,32 @@
 
 <script>
 var FILMS = [
-  { id:1,  title:"The Last Ferry to Marrow", year:2019, moods:["Quiet night in"], color:"#1e3a8a",
-    note:"A slow, gorgeous drama about one family's final summer; best with the lights low." },
-  { id:2,  title:"Pocket Full of Aces", year:2021, moods:["Need a laugh"], color:"#7c2d12",
-    note:"A heist comedy with the best ensemble cast of the year; you'll be quoting it by Friday." },
-  { id:3,  title:"Glass Hour", year:2017, moods:["Edge of my seat"], color:"#3b0764",
-    note:"A tight 94-minute thriller where every scene tightens the screws. No filler." },
-  { id:4,  title:"Letters from Lisbon", year:2015, moods:["Something warm","Quiet night in"], color:"#134e4a",
-    note:"A letter-writing romance that earns its ending. Grab a cup of tea." },
-  { id:5,  title:"Dinner for Seven", year:2022, moods:["Need a laugh","Something warm"], color:"#831843",
-    note:"One chaotic dinner party, seven guests, zero dull minutes." },
-  { id:6,  title:"North of Nowhere", year:2020, moods:["Edge of my seat","Quiet night in"], color:"#0f172a",
-    note:"A snowbound mystery that lets the silence do the scaring." },
-  { id:7,  title:"The Baker's Daughter", year:2018, moods:["Something warm"], color:"#78350f",
-    note:"A small-town comfort film with real heart and a wonderful lead performance." },
-  { id:8,  title:"Static", year:2023, moods:["Edge of my seat"], color:"#450a0a",
-    note:"A sound engineer hears something she shouldn't. Best watched with headphones." },
-  { id:9,  title:"Second Chances Club", year:2016, moods:["Need a laugh","Something warm"], color:"#14532d",
-    note:"Four retirees start a band. It's as good as it sounds, which is very." },
-  { id:10, title:"A Quiet Season", year:2014, moods:["Quiet night in"], color:"#312e81",
-    note:"A slow, quiet French countryside drama about patience; slow on purpose and worth it." },
-  { id:11, title:"Midnight Relay", year:2024, moods:["Edge of my seat"], color:"#1c1917",
-    note:"A courier, one night, three cities. Pure momentum, no homework." },
-  { id:12, title:"Paper Boats", year:2013, moods:["Quiet night in","Something warm"], color:"#164e63",
-    note:"A gentle animated gem about two siblings and a rainy afternoon; hardly anyone has seen it." }
+  { id:1,  title:"Parasite", year:2019, moods:["Edge of my seat"], color:"#7f1d1d", top:true,
+    note:"Funny, then tense, then unforgettable; go in knowing as little as possible." },
+  { id:2,  title:"Paddington 2", year:2017, moods:["Feel-good","Laugh out loud"], color:"#7c2d12",
+    note:"Pure kindness with great jokes; hard to be in a bad mood afterwards." },
+  { id:3,  title:"Game Night", year:2018, moods:["Laugh out loud"], color:"#134e4a",
+    note:"A game night that goes wrong in the funniest ways; a great group watch." },
+  { id:4,  title:"Past Lives", year:2023, moods:["Have a good cry"], color:"#312e81",
+    note:"A quiet, aching story about the people we might have been. Bring tissues." },
+  { id:5,  title:"Get Out", year:2017, moods:["Edge of my seat"], color:"#3b0764",
+    note:"A weekend visit that slowly turns sinister; smart and tense all the way through." },
+  { id:6,  title:"Sing Street", year:2016, moods:["Feel-good"], color:"#831843",
+    note:"Dublin teens start a band to impress a girl; the songs are the secret weapon." },
+  { id:7,  title:"Hunt for the Wilderpeople", year:2016, moods:["Laugh out loud","Feel-good"], color:"#14532d",
+    note:"A grumpy man, a rebellious kid and the New Zealand bush. Funny and big-hearted." },
+  { id:8,  title:"Aftersun", year:2022, moods:["Have a good cry"], color:"#164e63",
+    note:"A father, a daughter, one summer holiday; it sneaks up on you hours later." },
+  { id:9,  title:"CODA", year:2021, moods:["Feel-good","Have a good cry"], color:"#78350f",
+    note:"A warm, funny family story with a finale that lands." },
+  { id:10, title:"Palm Springs", year:2020, moods:["Laugh out loud"], color:"#1e3a8a",
+    note:"A wedding weekend that won't end; sharper and sweeter than it sounds." },
+  { id:11, title:"A Quiet Place", year:2018, moods:["Edge of my seat"], color:"#1c1917",
+    note:"Almost no dialogue and constant tension; best with the sound up." },
+  { id:12, title:"Manchester by the Sea", year:2016, moods:["Have a good cry"], color:"#0f172a",
+    note:"Grief handled with honesty and a little dark humour. Heavy, and worth it." }
 ];
-var MOODS = ["Quiet night in","Need a laugh","Edge of my seat","Something warm"];
+var MOODS = ["Have a good cry","Laugh out loud","Edge of my seat","Feel-good"];
 
 // state (in memory only, no persistence)
 var state = { mood:null, taps:0, startedAt:Date.now(), playing:false, picked:null, ttp:null, events:[] };
@@ -129,10 +165,13 @@ var holdout = { spotlight_enabled:true }; // simulated 50/50 assignment: this pr
 
 function $(id){ return document.getElementById(id); }
 function el(tag, cls, text){ var n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text; return n; }
+function grad(c){ return "linear-gradient(160deg,"+c+",#000000)"; }
+function initials(t){ return t.split(/\s+/).filter(function(w){return /^[A-Z]/.test(w)}).slice(0,2).map(function(w){return w[0]}).join(""); }
 
 function show(name){
   ["home","play","done"].forEach(function(s){ $("s-"+s).hidden = (s!==name); });
   $("h-"+name).focus();
+  window.scrollTo(0,0);
 }
 function log(evt, extra){
   var e = { event:evt, spotlight_enabled:holdout.spotlight_enabled, t:new Date().toISOString() };
@@ -169,17 +208,25 @@ function renderChips(){
 function renderRail(){
   var rail = $("rail"); rail.textContent = "";
   ordered().forEach(function(f){
-    var b = el("button","film"); b.type="button"; b.setAttribute("role","listitem");
-    var poster = el("div","poster",f.title); poster.style.background = "linear-gradient(160deg,"+f.color+",#000000)";
+    var b = el("button","film"+(f.top && !state.mood ? " top":"")); b.type="button"; b.setAttribute("role","listitem");
+    var poster = el("div","poster"); poster.style.background = grad(f.color);
+    poster.appendChild(el("span","yr",String(f.year)));
+    var ini = el("span","ini",initials(f.title)); ini.setAttribute("aria-hidden","true");
+    poster.appendChild(ini);
     b.appendChild(poster);
-    b.appendChild(el("div","t",f.title));
-    b.appendChild(el("div","m",f.year+" · "+f.moods.join(", ")));
-    b.appendChild(el("div","note",f.note));
-    if (state.mood && f.moods.indexOf(state.mood)>-1) b.appendChild(el("span","match","Matches your mood"));
+    var info = el("div","info");
+    info.appendChild(el("div","t",f.title));
+    info.appendChild(el("div","m",f.year+" · "+f.moods.join(" · ")));
+    info.appendChild(el("div","note",f.note));
+    var tags = el("div","tags");
+    if (f.top && !state.mood) tags.appendChild(el("span","badge top","Top pick tonight"));
+    if (state.mood && f.moods.indexOf(state.mood)>-1) tags.appendChild(el("span","badge match","Matches your mood"));
+    if (tags.childNodes.length) info.appendChild(tags);
+    info.appendChild(el("div","play","▶ Play now"));
+    b.appendChild(info);
     b.onclick = function(){ play(f); };
     rail.appendChild(b);
   });
-  var first = rail.firstChild; if (first) rail.scrollLeft = 0;
 }
 
 function play(f){
@@ -189,8 +236,9 @@ function play(f){
   state.picked = f;
   state.ttp = (Date.now()-state.startedAt)/1000;
   log("play_start",{title:f.title});
-  var p = $("player"); p.textContent = f.title;
-  p.style.background = "linear-gradient(160deg,"+f.color+",#000000)";
+  var p = $("player"); p.textContent = f.title; p.style.background = grad(f.color);
+  $("play-title").textContent = f.title;
+  $("play-meta").textContent = f.year+" · "+f.moods.join(" · ");
   $("ttp").textContent = "Playback started "+state.ttp.toFixed(1)+" seconds after opening home, in "+state.taps+" tap"+(state.taps===1?"":"s")+".";
   $("play-note").textContent = "Editor note: "+f.note;
   show("play");
@@ -202,7 +250,7 @@ $("finish").onclick = function(){
   function row(k,v){ s.appendChild(el("dt",null,k)); s.appendChild(el("dd",null,v)); }
   row("Film picked", state.picked.title);
   row("Seconds from open to play", state.ttp.toFixed(1)+" (eval target: 60 or less)");
-  row("Taps used", String(state.taps));
+  row("Taps used", state.taps+" (1 without a mood chip, 2 with one)");
   row("Mood chip used", state.mood ? state.mood : "None (chips are optional)");
   $("events").textContent = JSON.stringify(state.events, null, 2);
   show("done");
@@ -213,12 +261,13 @@ $("again").onclick = function(){
 };
 
 var tg = $("theme-toggle");
-tg.onclick = function(){
-  var dark = document.documentElement.getAttribute("data-theme") !== "dark";
+function setTheme(dark){
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   tg.setAttribute("aria-pressed", String(dark));
   tg.textContent = dark ? "Light theme" : "Dark theme";
-};
+}
+tg.onclick = function(){ setTheme(document.documentElement.getAttribute("data-theme") !== "dark"); };
+if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) setTheme(true);
 
 renderChips(); renderRail();
 </script>

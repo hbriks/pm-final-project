@@ -74,7 +74,7 @@ Outcomes only; the source of each request is named. Later is the biggest lane.
 **Press Release:**
 Tonight, StreamLine opens on a short list instead of a library. Spotlight puts 12 films chosen by people, not an algorithm, at the very top of the home screen, each with a one-line reason it is worth your evening. There is nothing to scroll past and nothing to decide between 15,000 titles: pick one, tap it, and it plays.
 
-For casual subscribers who watch about once a week and usually settle for whatever is trending, Spotlight turns "I could not find anything" into "that looked good." An optional mood chip, such as "Quiet night in," re-sorts the picks if you want to narrow them, and you can ignore it completely. Our target is a Month-1 retention lift for Wanderers, in a first month where about a third of Full-Library subscribers currently leave.
+For casual subscribers who watch about once a week and usually settle for whatever is trending, Spotlight turns "I could not find anything" into "that looked good." An optional mood chip, such as "Have a good cry," re-sorts the picks if you want to narrow them, and you can ignore it completely. Our target is a Month-1 retention lift for Wanderers, in a first month where about a third of Full-Library subscribers currently leave.
 
 **Success Metrics:**
 - **Primary:** Wanderer Month-1 retention. Scale at +5 pts vs. the 50/50 holdout; the working hypothesis is +10 pts over an 8-week window (two monthly cohorts).
@@ -85,7 +85,7 @@ For casual subscribers who watch about once a week and usually settle for whatev
 **User Stories**
 
 1. *As a Wanderer opening StreamLine tonight, I want to see a short set of hand-picked films at the top of home so that I can choose without scrolling through 15,000 titles.*
-   - AC: the rail is the first content block, and its first card is fully visible at 375 × 667 px with no scroll.
+   - AC: the rail is the first content block, and all 12 cards are visible without scrolling at 1440 × 900 px on desktop, and the first card is fully visible at 375 × 667 px on mobile.
    - AC: the rail has exactly 12 cards, in a fixed editorial order.
    - AC: one tap on a card starts playback.
 2. *As a Wanderer who distrusts "because you watched" rows, I want a one-line human reason on each pick so that I can trust a pick quickly.*
@@ -97,13 +97,13 @@ For casual subscribers who watch about once a week and usually settle for whatev
 
 **Screens to Build (exactly 3)**
 
-1. **Entry point: Home with Spotlight rail.** App header with logo and theme toggle · "Tonight on Spotlight" heading · mood chip row (All, Quiet night in, Need a laugh, Edge of my seat, Something warm) · horizontal rail of 12 cards (poster, title, year, mood tags, editor note) · a dimmed "existing home rows, unchanged" block below the rail.
-2. **Feature core: Now playing.** Tapping a card goes straight here: poster as the player, title, the editor note, a progress bar showing playback started, time-to-play shown on screen, and "Finish" and "Back to Spotlight" buttons.
-3. **Success / confirmation: Pick logged.** A summary: film picked, seconds from open to play, taps used, mood chip used (if any) · the logged events (`play_start` with the holdout flag, `mood_tap` if used) · "Try again" button.
+1. **Entry point: Home with Spotlight rail.** App header with logo and theme toggle · "Tonight on Spotlight" heading · mood chip row (All, Have a good cry, Laugh out loud, Edge of my seat, Feel-good) · a 4-column grid of 12 cards on desktop, 1 column on mobile (poster, title, year, mood tags, editor note, "Play now" cue), with the editorial #1 marked "Top pick tonight" · a dimmed "existing home rows, unchanged" block below the rail.
+2. **Feature core: Now playing.** Tapping a card goes straight here: poster as the player, title, the editor note, a progress bar showing playback started, time-to-play shown on screen, and "End test and show results" and "Back to Spotlight" buttons.
+3. **Success / confirmation: Prototype results.** A test-harness summary (a real viewer would not see this screen): film picked, seconds from open to play, taps used, mood chip used (if any) · the logged events (`play_start` with the holdout flag, `mood_tap` if used) · "Try again" button.
 
 **Functional Requirements** (all from Must Have)
 
-1. The Spotlight rail is the first content block on home, and its first card is fully visible at 375 × 667 px without scrolling.
+1. The Spotlight rail is the first content block on home, and on desktop all 12 cards are visible at 1440 × 900 px without scrolling, and on mobile the first card is fully visible at 375 × 667 px.
 2. The rail contains exactly 12 cards, and 100% of them show poster, title and a one-line editor note of 120 characters or fewer.
 3. Rail order is fixed editorial order. No ranking logic and no "because you watched" label are used.
 4. One tap on any card starts playback (home to playing in 1 tap), and duplicate taps while playback starts are ignored.
@@ -129,7 +129,7 @@ For casual subscribers who watch about once a week and usually settle for whatev
 **Technical Constraints (what not to build)**
 - No external APIs, no real video, and no algorithmic or ML ranking.
 - No login, no accounts and no stored profile; state lives in memory only (`useState`-style, no persistence).
-- 12 hard-coded sample titles (fictional placeholders) and CSS-drawn posters.
+- 12 hard-coded real films from 2016 or later with taste-based editor notes (no ratings, no external data, no real poster art) and CSS-drawn posters.
 - No My List, search, trailer autoplay or personalization.
 
 ### 3. The Logistics
@@ -150,7 +150,7 @@ For casual subscribers who watch about once a week and usually settle for whatev
 2. **Hand-written notes instead of AI labels.** The note stays a Must because it is what makes the rail credible to a persona that distrusts algorithmic rows. AI-written "why you'll love this" labels (A2) are in Later because they risk wrong claims and look like the algorithm.
 
 **Evals** (targets are proposals to confirm with eng and analytics)
-1. **Time-on-task:** median time from app open to playback start of 60 seconds or less with 1 tap, versus the 20-minute give-up case in UXR-01.
+1. **Time-on-task:** median time from app open to playback start of 60 seconds or less, in 1 tap without a mood chip or 2 with one, versus the 20-minute give-up case in UXR-01.
 2. **Retention and guardrails:** Wanderer Month-1 retention at least +5 pts vs. holdout after 8 weeks (pivot between 0 and +5, kill at no lift), with Power User sessions per week holding at 4.8× and playback start rate not below the holdout.
 3. **Safety / accuracy:** 100% of sessions show exactly 12 cards, and 0 cards show a blank, unreviewed or unavailable title.
 
