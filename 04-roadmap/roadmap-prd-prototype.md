@@ -14,11 +14,11 @@ Quadrant rule: Value 4-5 = high value; Effort 1-2 = low effort. Quick Win = high
 
 | ID | Feature | Value | Effort | Quadrant | Bucket | Lane | Rationale |
 |---|---|---|---|---|---|---|---|
-| A1 | Spotlight Curated Rail | 5 | 2 | Quick Win | 70 Core | Now | A hand-picked rail removes the 20-minute scroll for Wanderers and bypasses the distrusted algorithm; it reuses the existing rail component. |
-| A4a | Mood-Based Entry Point (v1: 4 moods filter the rail) | 4 | 3 | Major Project | 70 Core | Now | Gives a Wanderer who cannot choose a one-tap starting point; Value is 4, not 5, because the mood effect on Month-1 retention is unproven. |
+| A1 | Spotlight Curated Rail | 4 | 2 | Quick Win | 70 Core | Now | A 12-title rail removes the 20-minute scroll and bypasses the distrusted algorithm. Value is 4, not 5: the retention lift is directional, not proven, so it earns Now on low effort and high learning, with a holdout test attached. |
+| A4a | Mood-Based Entry Point (v1: 4 optional mood chips filter the rail) | 4 | 3 | Major Project | 70 Core | Now | Gives a Wanderer who cannot choose a one-tap starting point, and each tap is an explicit preference signal for A5. Value is 4, not 5: demand for moods is unproven (one research theme, UXR-09), so v1 is a test of whether Wanderers tap at all. |
 | A4 | Mood-Based Entry Point (full: login prompt, more moods, home-wide) | 4 | 4 | Major Project | 70 Core | Next | Extends v1 once it shows Wanderers use moods; needs a login-flow change and wider editorial tagging. |
-| A5 | Personalized Spotlight Queue | 4 | 4 | Major Project | 70 Core | Next | Targets repetitive "because you watched" rows, but Wanderers have thin taste profiles and distrust the algorithm, so Value is 4, not 5. |
-| A6 | Spotlight Digest Email | 4 | 2 | Quick Win | 20 Adjacent | Next | A new channel that reaches a 1.1-sessions-a-week Wanderer between visits; cheap if the first version reuses the A1 curated picks. |
+| A6 | Spotlight Digest Email | 4 | 2 | Quick Win | 20 Adjacent | Next | A new channel that reaches Wanderers who are not opening the app (1.1 sessions a week), with deep links that skip the scroll; first in Next because it is cheap and reuses the A1 picks. Email opt-in and compliance are unchecked. |
+| A5 | Personalized Spotlight Queue | 4 | 4 | Major Project | 70 Core | Next | Targets repetitive "because you watched" rows, but Wanderers have thin taste profiles and distrust the algorithm, so Value is 4, not 5; it waits for A1 clicks and A4a mood taps as its first inputs. |
 | A2 | "Why You'll Love This" Label | 3 | 2 | Fill-In | 70 Core | Later | Helps decision paralysis, but hover is weak on TV where the pain is felt and it does not fix the empty-home problem; a distraction this quarter. |
 | A3 | Hidden Gem Badge | 3 | 1 | Fill-In | 70 Core | Later | Cheap and echoes the "hidden gem" ask, but a badge alone does not shorten the 20-minute scroll. |
 | A7 | Curator Profiles | 4 | 4 | Major Project | 10 Explore | Later | Answers the preference for human curators, but it is an unproven bet and only worth building once A1 proves curation moves Wanderers. |
@@ -30,16 +30,16 @@ Quadrant rule: Value 4-5 = high value; Effort 1-2 = low effort. Quick Win = high
 
 Capacity: one major project's first shippable version plus one quick win. Both move Wanderer Month-1 retention.
 
-- **A1 Spotlight Curated Rail (Quick Win).** *Ships:* a hand-picked rail of 12 titles in the top home position on mobile and TV, with a one-line editor note per title and a weekly refresh. Wanderers get it in a 50/50 holdout test. *Done when:* the rail is live in the test, Wanderer Month-1 retention is tracked by cohort, and Power User sessions per week and playback start rate are on a dashboard. Target: end of week 1.
-- **A4a Mood-Based Entry Point v1 (Major Project, first version).** *Ships:* four editor-tagged moods (for example "quiet night in") that filter the A1 rail; no login prompt, no personalization. *Done when:* tapping a mood re-sorts the rail, mood-tap and play-from-rail events are logged, and the guardrails show no drop. Target: end of week 3.
+- **A1 Spotlight Curated Rail (Quick Win).** *Ships:* a hand-picked rail of 12 titles in the top home position on mobile and TV, with a one-line editor note per title and a weekly refresh. Wanderers get it in a 50/50 holdout test. Picks cover several themes and a mix of popular and obscure titles, not one critic's taste. *Done when:* the rail is live in the test, Wanderer Month-1 retention is tracked by cohort, click-through is logged per pick (early signal for A5), and Power User sessions per week and playback start rate are on a dashboard. Target: end of week 1.
+- **A4a Mood-Based Entry Point v1 (Major Project, first version).** *Ships:* four optional, skippable editor-tagged mood chips (for example "quiet night in") that filter the A1 rail; no login prompt, no personalization. *Done when:* tapping a mood re-sorts the rail, mood-tap and play-from-rail events are logged, and the guardrails show no drop. Target: end of week 3. *Kill threshold:* if only a small share of Wanderer sessions tap a chip, drop it and do not build A4. Proposed starting point is under 10% of Wanderer sessions; confirm the number with the eng and design leads before shipping.
 
 ### Next
 
 Next one to two cycles. Scoping is started for each.
 
-- **A4 Mood-Based Entry Point (full).** Mood prompt at login, 8-10 moods, applied across the home page. Scope after A4a usage data is in.
-- **A5 Personalized Spotlight Queue.** A "Your Spotlight" list seeded from curated picks and play history; first version is rules-based, no new model.
-- **A6 Spotlight Digest Email (Quick Win).** Weekly email with 3 picks taken from the A1 rail; personalization added only if the email lifts return visits.
+- **A6 Spotlight Digest Email (Quick Win), first in Next.** Weekly email with 3 deep-linked picks taken from the A1 rail; personalization added only if the email lifts return visits. First check Wanderer email opt-in and compliance with eng. If an email tool already exists, a manual one-off send to a Wanderer sample could test the channel before any build.
+- **A4 Mood-Based Entry Point (full).** Mood prompt at login, 8-10 moods, applied across the home page. Only scoped if A4a clears its kill threshold.
+- **A5 Personalized Spotlight Queue.** A "Your Spotlight" list whose first inputs are A4a mood taps and A1 click-through, plus play history; first version is rules-based, no new model.
 
 ### Later
 
