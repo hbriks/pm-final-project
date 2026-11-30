@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamLine Spotlight: Now / Next / Later Roadmap</title>
+<style>
+  :root {
+    --bg: #ffffff; --text: #1a1a1a; --muted: #4a4a4a; --card: #f4f5f7; --border: #8a8f98;
+    --link: #1d4ed8; --focus: #1d4ed8;
+    --core-bg: #dbeafe; --core-fg: #1e3a8a;
+    --adj-bg: #fef3c7; --adj-fg: #78350f;
+    --exp-bg: #f3e8ff; --exp-fg: #581c87;
+    --quad-bg: #e5e7eb; --quad-fg: #1f2937;
+    --cut-bg: #fee2e2; --cut-fg: #7f1d1d;
+  }
+  [data-theme="dark"] {
+    --bg: #121212; --text: #f2f2f2; --muted: #c4c4c4; --card: #1e1e1e; --border: #7a7f88;
+    --link: #93c5fd; --focus: #93c5fd;
+    --core-bg: #1e3a8a; --core-fg: #dbeafe;
+    --adj-bg: #78350f; --adj-fg: #fef3c7;
+    --exp-bg: #581c87; --exp-fg: #f3e8ff;
+    --quad-bg: #374151; --quad-fg: #f3f4f6;
+    --cut-bg: #7f1d1d; --cut-fg: #fee2e2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header, main { max-width: 1200px; margin: 0 auto; padding: 16px 20px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 0 0 4px; }
+  p { margin: 4px 0; }
+  .muted { color: var(--muted); }
+  a { color: var(--link); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  #theme-toggle { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
+  .lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start; }
+  .lane { border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .lane > .sub { margin-bottom: 10px; }
+  .card { display: block; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; }
+  .card .title { font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+  .card .title .arrow { flex: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { font-size: .8rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .chip.core { background: var(--core-bg); color: var(--core-fg); }
+  .chip.adj { background: var(--adj-bg); color: var(--adj-fg); }
+  .chip.exp { background: var(--exp-bg); color: var(--exp-fg); }
+  .chip.quad { background: var(--quad-bg); color: var(--quad-fg); }
+  .chip.score { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .detail { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-weight: 400; }
+  .detail[hidden] { display: none; }
+  .detail dt { font-weight: 700; margin-top: 6px; }
+  .detail dd { margin: 0; }
+  .cut .card { border-style: dashed; }
+  .cut .chip.reason { background: var(--cut-bg); color: var(--cut-fg); }
+  footer { max-width: 1200px; margin: 0 auto; padding: 8px 20px 32px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>StreamLine Spotlight Roadmap</h1>
+    <p class="muted">Now / Next / Later, scored on Value (lift on the primary metric) vs. Effort (engineering cost). Select a card to expand it.</p>
+  </div>
+  <button id="theme-toggle" type="button" aria-pressed="false">Switch to dark theme</button>
+</header>
+<main>
+  <section class="panel" id="metrics" aria-labelledby="metrics-h">
+    <h2 id="metrics-h">Strategic anchors</h2>
+    <p><strong>Persona:</strong> the Wanderer (41% of base, 1.1 sessions a week, 61% trending content).</p>
+    <p><strong>Primary metric:</strong> Wanderer Month-1 retention; scale at a lift of +5 points. <a href="../03-analytics/hypothesis-and-metrics.md">See metric definition and decision window</a></p>
+    <p><strong>Guardrails:</strong> Power User sessions per week (4.8×) and overall playback start rate.</p>
+    <p><strong>Capacity:</strong> 2 engineers + 1 designer, one 3-week sprint.</p>
+    <p id="mix" class="muted"></p>
+  </section>
+
+  <div class="lanes" id="lanes"></div>
+
+  <section class="lane cut" id="cut" style="margin-top:16px" aria-labelledby="cut-h">
+    <h2 id="cut-h">Cut List</h2>
+    <p class="muted sub">Decisions we are saying no to this quarter, and why.</p>
+    <div id="cut-cards"></div>
+  </section>
+</main>
+<footer class="muted">
+  <p>Value 4-5 = high value; Effort 1-2 = low effort. Buckets: 70 Core, 20 Adjacent, 10 Explore. Scores are PM judgment on inferred Wanderer pain; check results by device (M3 data was mobile-only).</p>
+</footer>
+
+<script>
+const METRIC_LINK = "#metrics";
+const ITEMS = [
+  { id:"A1", name:"Spotlight Curated Rail", value:5, effort:2, quadrant:"Quick Win", bucket:"70 Core", lane:"Now",
+    rationale:"A hand-picked rail removes the 20-minute scroll for Wanderers and bypasses the distrusted algorithm; it reuses the existing rail component.",
+    ships:"A hand-picked rail of 12 titles in the top home position on mobile and TV, with a one-line editor note per title and a weekly refresh. Wanderers get it in a 50/50 holdout test.",
+    done:"Rail live in the test, Wanderer Month-1 retention tracked by cohort, and Power User sessions per week and playback start rate on a dashboard. Target: end of week 1." },
+  { id:"A4a", name:"Mood-Based Entry Point (v1)", value:4, effort:3, quadrant:"Major Project", bucket:"70 Core", lane:"Now",
+    rationale:"Gives a Wanderer who cannot choose a one-tap starting point. Value is 4, not 5, because the mood effect on Month-1 retention is unproven.",
+    ships:"Four editor-tagged moods (for example \"quiet night in\") that filter the A1 rail. No login prompt and no personalization.",
+    done:"Tapping a mood re-sorts the rail, mood-tap and play-from-rail events are logged, and the guardrails show no drop. Target: end of week 3." },
+  { id:"A4", name:"Mood-Based Entry Point (full)", value:4, effort:4, quadrant:"Major Project", bucket:"70 Core", lane:"Next",
+    rationale:"Extends v1 once it shows Wanderers use moods; needs a login-flow change and wider editorial tagging.",
+    scope:"Mood prompt at login, 8-10 moods, applied across the home page. Scope after A4a usage data is in." },
+  { id:"A5", name:"Personalized Spotlight Queue", value:4, effort:4, quadrant:"Major Project", bucket:"70 Core", lane:"Next",
+    rationale:"Targets repetitive \"because you watched\" rows, but Wanderers have thin taste profiles and distrust the algorithm, so Value is 4, not 5.",
+    scope:"A \"Your Spotlight\" list seeded from curated picks and play history; first version is rules-based, no new model." },
+  { id:"A6", name:"Spotlight Digest Email", value:4, effort:2, quadrant:"Quick Win", bucket:"20 Adjacent", lane:"Next",
+    rationale:"A new channel that reaches a 1.1-sessions-a-week Wanderer between visits; cheap if the first version reuses the A1 curated picks.",
+    scope:"Weekly email with 3 picks taken from the A1 rail; personalization added only if the email lifts return visits." },
+  { id:"A2", name:"\"Why You'll Love This\" Label", value:3, effort:2, quadrant:"Fill-In", bucket:"70 Core", lane:"Later",
+    rationale:"Helps decision paralysis, but hover is weak on TV where the pain is felt and it does not fix the empty-home problem; a distraction this quarter.",
+    outcome:"A Wanderer understands why a film fits in one line.", source:"Choice-overload and \"tell me what is good\" themes (UXR-01, 04, 12)." },
+  { id:"A3", name:"Hidden Gem Badge", value:3, effort:1, quadrant:"Fill-In", bucket:"70 Core", lane:"Later",
+    rationale:"Cheap and echoes the \"hidden gem\" ask, but a badge alone does not shorten the 20-minute scroll.",
+    outcome:"Wanderers notice quality titles that are not trending.", source:"The hidden-gem ask behind the repetitive-recommendations complaint (UXR-02)." },
+  { id:"A7", name:"Curator Profiles", value:4, effort:4, quadrant:"Major Project", bucket:"10 Explore", lane:"Later",
+    rationale:"Answers the preference for human curators, but it is an unproven bet, only worth building once A1 proves curation moves Wanderers.",
+    outcome:"Wanderers follow a curator whose taste they trust.", source:"Preference for human curation (UXR-02, 04, 10, 12)." },
+  { id:"A9", name:"Advanced Filter Engine", value:2, effort:2, quadrant:"Fill-In", bucket:"70 Core", lane:"Later",
+    rationale:"Wanderers want to be told what to watch, not to build filters; it mostly serves engaged users, not the Month-1 metric.",
+    outcome:"A user narrows the library by decade, language or runtime.", source:"Failed descriptive search (BUG-1080, UXR-07)." },
+  { id:"A8", name:"Watch Party (Spotlight)", value:2, effort:5, quadrant:"Time Sinker", bucket:"10 Explore", lane:"Cut",
+    rationale:"Effort 5 (real-time sync and chat) for a feature aimed at groups, not the solo Wanderer; no evidence it affects Month-1 retention.",
+    reason:"Highest effort in the backlog with no link to Month-1 retention." },
+  { id:"A10", name:"Offline Download", value:1, effort:4, quadrant:"Time Sinker", bucket:"20 Adjacent", lane:"Cut",
+    rationale:"Value 1: it does not address finding something worth watching, and it adds licensing and storage cost.",
+    reason:"Does not touch the moment of misery; adds licensing and storage cost." }
+];
+
+const LANES = [
+  { key:"Now",   sub:"Smallest lane: one major project (first version) plus one quick win. Both move Wanderer Month-1 retention." },
+  { key:"Next",  sub:"The next one to two cycles. Scoping started." },
+  { key:"Later", sub:"Biggest lane: explore bets and the backlog, kept as outcomes." }
+];
+
+const bucketClass = b => b.indexOf("Core") > -1 ? "core" : b.indexOf("Adjacent") > -1 ? "adj" : "exp";
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function detailRow(dl, label, text) {
+  dl.appendChild(el("dt", null, label));
+  dl.appendChild(el("dd", null, text));
+}
+
+function buildCard(it) {
+  const wrap = el("div");
+  const btn = el("button", "card");
+  btn.type = "button";
+  btn.setAttribute("aria-expanded", "false");
+  const title = el("span", "title");
+  title.appendChild(el("span", null, it.id + " – " + it.name));
+  const arrow = el("span", "arrow", "+");
+  arrow.setAttribute("aria-hidden", "true");
+  title.appendChild(arrow);
+  btn.appendChild(title);
+
+  const chips = el("span", "chips");
+  chips.appendChild(el("span", "chip score", "Value " + it.value + "/5"));
+  chips.appendChild(el("span", "chip score", "Effort " + it.effort + "/5"));
+  chips.appendChild(el("span", "chip quad", it.quadrant));
+  chips.appendChild(el("span", "chip " + bucketClass(it.bucket), it.bucket));
+  btn.appendChild(chips);
+
+  const detail = el("div", "detail");
+  detail.hidden = true;
+  const dl = el("dl");
+  detailRow(dl, "Rationale", it.rationale);
+  if (it.lane === "Now") {
+    detailRow(dl, "What ships", it.ships);
+    detailRow(dl, "Done when", it.done);
+  } else if (it.lane === "Next") {
+    detailRow(dl, "Scope", it.scope);
+  } else if (it.lane === "Later") {
+    detailRow(dl, "Outcome", it.outcome);
+    detailRow(dl, "Request came from", it.source);
+  } else {
+    detailRow(dl, "Reason cut", it.reason);
+  }
+  const dt = el("dt", null, "Metric");
+  const dd = el("dd");
+  const a = el("a", null, "Wanderer Month-1 retention (guardrails: Power User sessions, playback start rate)");
+  a.href = METRIC_LINK;
+  dd.appendChild(a);
+  dl.appendChild(dt); dl.appendChild(dd);
+  detail.appendChild(dl);
+  btn.appendChild(detail);
+
+  btn.addEventListener("click", function (e) {
+    if (e.target.tagName === "A") return;
+    const open = btn.getAttribute("aria-expanded") === "true";
+    btn.setAttribute("aria-expanded", String(!open));
+    detail.hidden = open;
+    arrow.textContent = open ? "+" : "−";
+  });
+  wrap.appendChild(btn);
+  return wrap;
+}
+
+const lanesEl = document.getElementById("lanes");
+LANES.forEach(function (l) {
+  const sec = el("section", "lane");
+  const items = ITEMS.filter(function (i) { return i.lane === l.key; });
+  sec.appendChild(el("h2", null, l.key + " (" + items.length + ")"));
+  sec.appendChild(el("p", "muted sub", l.sub));
+  items.forEach(function (i) { sec.appendChild(buildCard(i)); });
+  lanesEl.appendChild(sec);
+});
+const cutEl = document.getElementById("cut-cards");
+ITEMS.filter(function (i) { return i.lane === "Cut"; }).forEach(function (i) { cutEl.appendChild(buildCard(i)); });
+
+// Now lane mix (70 / 20 / 10)
+function mix(list) {
+  const c = { core:0, adj:0, exp:0 };
+  list.forEach(function (i) { c[bucketClass(i.bucket)]++; });
+  const n = list.length || 1;
+  return Math.round(c.core/n*100) + " / " + Math.round(c.adj/n*100) + " / " + Math.round(c.exp/n*100);
+}
+const now = ITEMS.filter(function (i) { return i.lane === "Now"; });
+const kept = ITEMS.filter(function (i) { return i.lane !== "Cut"; });
+document.getElementById("mix").textContent =
+  "Now lane mix (70 / 20 / 10): " + mix(now) + " across " + now.length + " items. Whole roadmap: " + mix(kept) + " across " + kept.length + " kept items.";
+
+// Theme toggle
+const toggle = document.getElementById("theme-toggle");
+toggle.addEventListener("click", function () {
+  const dark = document.documentElement.getAttribute("data-theme") !== "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  toggle.setAttribute("aria-pressed", String(dark));
+  toggle.textContent = dark ? "Switch to light theme" : "Switch to dark theme";
+});
+</script>
+</body>
+</html>
