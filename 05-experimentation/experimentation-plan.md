@@ -31,7 +31,9 @@ Functional requirements:
 5. Each Wanderer is assigned once to a 50/50 holdout flag (spotlight_enabled); holdout users see the existing home unchanged.
 6. A play_start event is logged with the holdout flag and device, so Wanderer Month-1 retention and the playback start rate guardrail can be read per group and per device.
 7. Existing home rows stay unchanged below the rail, in the same order, so the Power User experience (sessions per week, 4.8×) is only pushed down one block.
-- **Held constant (isolation check):** - The only difference between arms is the Spotlight rail at the top of home. Control sees the existing home, and Variant sees the same home with the rail added above it.
+
+- **Held constant (isolation check):**
+- The only difference between arms is the Spotlight rail at the top of home. Control sees the existing home, and Variant sees the same home with the rail added above it.
 - Existing home rows, in the same order, and the recommendation engine, including the "because you watched" logic.
 - Search (BUG-1080), My List (BUG-1058) and trailer autoplay (BUG-1077).
 - Onboarding, login, notifications and email. No digest email, no mood chips or login mood prompt, and no personalization.
@@ -47,7 +49,18 @@ Functional requirements:
 > I believe that Spotlight Curated Rail for Wanderers (casual subscribers) will result in faster choosing from 12 hand-picked films, more watching, and longer subscriptions, as measured by a +5 pts change in Wanderer Month-1 retention within 9 weeks. We will protect Power User sessions per week (4.8×) throughout the test.
 
 ## Shipping criteria
-> We will **ship** if Wanderer Month-1 retention improves by ≥ +5 pts at p < 0.05 (95%) and Power User sessions per week (4.8×) does not reach No more than a 5% relative drop (below about 4.6×); playback start rate no more than 2 pts below control after 9 weeks.
-> We will **iterate** if direction is positive but lift is below the MDE.
-> We will **kill** if the primary metric shows no improvement or moves negatively.
-> The read date is fixed at the end of 9 weeks, no results reviewed before this date.
+> **Analysis:** one read at the end of 9 weeks, after the last cohort's 30 days of follow-up. Before then, monitor only guardrails and sample-ratio mismatch. No results are reviewed for the primary metric before this date.
+>
+> We will **ship** (scale to 100% of Wanderers) if all of these hold:
+> - Wanderer Month-1 retention lift is ≥ +5 pts and the 95% CI excludes 0 (p < 0.05).
+> - Power User sessions per week (4.8×) are no more than 5% relative below control (not below about 4.6×).
+> - Playback start rate is no more than 2 pts below control.
+> - Rail load failures and fallback are under 1% of sessions.
+> - There is no sample-ratio mismatch.
+> - No device (mobile or TV) shows a statistically significant negative result.
+>
+> We will **iterate** if the lift is positive but below +5 pts, or the result is inconclusive, with all guardrails passing. Change one thing (for example the picks, or add mood chips), rerun once, then decide.
+>
+> We will **kill** if any guardrail is breached, or the lift is 0 or less, or the CI upper bound is under +2 pts. Stop investing in the rail as a retention lever and revisit the root cause (engagement depth, per M3).
+>
+> **Diagnostics (not success criteria):** time from app open to first play, share of sessions with a play start, share of visitors reaching a 30+ minute session, and results by device.
